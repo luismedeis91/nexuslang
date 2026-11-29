@@ -1,0 +1,108 @@
+import java_cup.runtime.*;
+
+parser code {:
+    public int ultimaLinha = 0, ultimaColuna = 0;
+
+    @Override
+    public void syntax_error(Symbol s) {
+        ultimaLinha = s.left;
+        ultimaColuna = s.right;
+        String perto = s.sym == sym.EOF ? "fim do arquivo" : "'" + s.value + "'";
+        Erros.sintatico(s.left, s.right, "token inesperado perto de " + perto);
+    }
+
+    @Override
+    public void unrecovered_syntax_error(Symbol s) throws Exception {
+        throw new Exception("erro sintatico irrecuperavel");
+    }
+:};
+
+terminal NEXUS, EMPATIA, HUMANO, VOIGHT, KAMPFF, CACADA, SPINNER, POUSO;
+terminal MAIS, MENOS, VEZES, DIVIDE, ATRIB;
+terminal IGUAL, DIFERENTE, MENOR, MAIOR, MENORIGUAL, MAIORIGUAL, E, OU;
+terminal ABRE, FECHA, PV;
+terminal String ID;
+terminal Integer NUM_INT;
+terminal Double NUM_REAL;
+terminal Boolean LOGICO;
+
+non terminal No programa, comandos, comando, declaracao, atribuicao, se, enquanto, bloco, expr;
+non terminal String tipo;
+non terminal abre_escopo;
+
+precedence left OU;
+precedence left E;
+precedence left IGUAL, DIFERENTE;
+precedence left MENOR, MAIOR, MENORIGUAL, MAIORIGUAL;
+precedence left MAIS, MENOS;
+precedence left VEZES, DIVIDE;
+
+start with programa;
+
+programa ::= comandos:c
+             {: RESULT = new No("Programa NexusLang", c); :}
+           ;
+
+comandos ::= comandos:lista comando:c
+             {: if (c != null) lista.filhos.add(c); RESULT = lista; :}
+           |
+             {: RESULT = new No("Comandos"); :}
+           ;
+
+comando ::= declaracao:d {: RESULT = d; :}
+          | atribuicao:a {: RESULT = a; :}
+          | se:s         {: RESULT = s; :}
+          | enquanto:w   {: RESULT = w; :}
+          | bloco:b      {: RESULT = b; :}
+          | error PV     {: RESULT = null; :}
+          ;
+
+tipo ::= NEXUS   {: RESULT = "nexus"; :}
+       | EMPATIA {: RESULT = "empatia"; :}
+       | HUMANO  {: RESULT = "humano"; :}
+       ;
+
+declaracao ::= tipo:t ID:id PV
+               {: RESULT = Semantica.declarar(t, id, null, idleft, idright); :}
+             | tipo:t ID:id ATRIB expr:e PV
+               {: RESULT = Semantica.declarar(t, id, e, idleft, idright); :}
+             ;
+
+atribuicao ::= ID:id ATRIB expr:e PV
+               {: RESULT = Semantica.atribuir(id, e, idleft, idright); :}
+             ;
+
+se ::= VOIGHT:v ABRE expr:e FECHA bloco:b
+       {: RESULT = new No("Voight (se)", Semantica.condicao(e, "voight", vleft, vright), b); :}
+     | VOIGHT:v ABRE expr:e FECHA bloco:b1 KAMPFF bloco:b2
+       {: RESULT = new No("Voight-Kampff (se/senao)", Semantica.condicao(e, "voight", vleft, vright), b1, b2); :}
+     ;
+
+enquanto ::= CACADA:w ABRE expr:e FECHA bloco:b
+             {: RESULT = new No("Cacada (enquanto)", Semantica.condicao(e, "cacada", wleft, wright), b); :}
+           ;
+
+abre_escopo ::= SPINNER {: Semantica.tabela.entrar(); :} ;
+
+bloco ::= abre_escopo comandos:c POUSO
+          {: Semantica.tabela.sair(); c.rotulo = "Bloco (spinner...pouso)"; RESULT = c; :}
+        ;
+
+expr ::= expr:a MAIS:o expr:b       {: RESULT = Semantica.binaria("+", a, b, oleft, oright); :}
+       | expr:a MENOS:o expr:b      {: RESULT = Semantica.binaria("-", a, b, oleft, oright); :}
+       | expr:a VEZES:o expr:b      {: RESULT = Semantica.binaria("*", a, b, oleft, oright); :}
+       | expr:a DIVIDE:o expr:b     {: RESULT = Semantica.binaria("/", a, b, oleft, oright); :}
+       | expr:a MENOR:o expr:b      {: RESULT = Semantica.binaria("<", a, b, oleft, oright); :}
+       | expr:a MAIOR:o expr:b      {: RESULT = Semantica.binaria(">", a, b, oleft, oright); :}
+       | expr:a MENORIGUAL:o expr:b {: RESULT = Semantica.binaria("<=", a, b, oleft, oright); :}
+       | expr:a MAIORIGUAL:o expr:b {: RESULT = Semantica.binaria(">=", a, b, oleft, oright); :}
+       | expr:a IGUAL:o expr:b      {: RESULT = Semantica.binaria("==", a, b, oleft, oright); :}
+       | expr:a DIFERENTE:o expr:b  {: RESULT = Semantica.binaria("!=", a, b, oleft, oright); :}
+       | expr:a E:o expr:b          {: RESULT = Semantica.binaria("&&", a, b, oleft, oright); :}
+       | expr:a OU:o expr:b         {: RESULT = Semantica.binaria("||", a, b, oleft, oright); :}
+       | ABRE expr:e FECHA          {: RESULT = e; :}
+       | ID:id                      {: RESULT = Semantica.variavel(id, idleft, idright); :}
+       | NUM_INT:n                  {: RESULT = new No("Nexus " + n).comTipo("nexus"); :}
+       | NUM_REAL:n                 {: RESULT = new No("Empatia " + n).comTipo("empatia"); :}
+       | LOGICO:b                   {: RESULT = new No(b ? "Real" : "Replicante").comTipo("humano"); :}
+       ;

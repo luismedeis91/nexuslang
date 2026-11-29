@@ -1,0 +1,12 @@
+nexus vida = 4;
+nexus vida = 10;
+humano roy = 3 + 1;
+nexus serie = 6.5;
+deckard = vida;
+empatia teste = vida + roy;
+
+voight (vida - 1) spinner
+    nexus memoria = 1;
+pouso
+
+memoria = 2;

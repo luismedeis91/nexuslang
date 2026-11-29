@@ -1,0 +1,31 @@
+==================== NEXUSLANG ====================
+Arquivo: testes/erro_sintatico.nx
+
+---------------- ARVORE SINTATICA ----------------
+Programa NexusLang
+└── Comandos
+    ├── Declaracao nexus vida
+    │   └── Nexus 4 : nexus
+    ├── Voight (se)
+    │   ├── Condicao
+    │   │   └── Op > : humano
+    │   │       ├── Id vida : nexus
+    │   │       └── Nexus 2 : nexus
+    │   └── Bloco (spinner...pouso)
+    └── Declaracao empatia indice
+        └── Empatia 0.5 : empatia
+
+---------------- TABELA DE SIMBOLOS --------------
++--------------+----------+--------+-------+--------+
+| Nome         | Tipo     | Escopo | Linha | Coluna |
++--------------+----------+--------+-------+--------+
+| vida         | nexus    | 0      | 1     | 7      |
+| indice       | empatia  | 0      | 9     | 9      |
++--------------+----------+--------+-------+--------+
+
+---------------- ERROS ---------------------------
+Erro Sintatico  [linha 2, coluna 7]: token inesperado perto de '='
+Erro Sintatico  [linha 3, coluna 15]: token inesperado perto de ';'
+Erro Sintatico  [linha 4, coluna 23]: token inesperado perto de ';'
+Erro Sintatico  [linha 7, coluna 5]: token inesperado perto de 'vida'
+Total: 4 erro(s).

@@ -1,0 +1,53 @@
+==================== NEXUSLANG ====================
+Arquivo: testes/erro_semantico.nx
+
+---------------- ARVORE SINTATICA ----------------
+Programa NexusLang
+└── Comandos
+    ├── Declaracao nexus vida
+    │   └── Nexus 4 : nexus
+    ├── Declaracao nexus vida
+    │   └── Nexus 10 : nexus
+    ├── Declaracao humano roy
+    │   └── Op + : nexus
+    │       ├── Nexus 3 : nexus
+    │       └── Nexus 1 : nexus
+    ├── Declaracao nexus serie
+    │   └── Empatia 6.5 : empatia
+    ├── Atribuicao deckard
+    │   └── Id vida : nexus
+    ├── Declaracao empatia teste
+    │   └── Op + : erro
+    │       ├── Id vida : nexus
+    │       └── Id roy : humano
+    ├── Voight (se)
+    │   ├── Condicao
+    │   │   └── Op - : nexus
+    │   │       ├── Id vida : nexus
+    │   │       └── Nexus 1 : nexus
+    │   └── Bloco (spinner...pouso)
+    │       └── Declaracao nexus memoria
+    │           └── Nexus 1 : nexus
+    └── Atribuicao memoria
+        └── Nexus 2 : nexus
+
+---------------- TABELA DE SIMBOLOS --------------
++--------------+----------+--------+-------+--------+
+| Nome         | Tipo     | Escopo | Linha | Coluna |
++--------------+----------+--------+-------+--------+
+| vida         | nexus    | 0      | 1     | 7      |
+| roy          | humano   | 0      | 3     | 8      |
+| serie        | nexus    | 0      | 4     | 7      |
+| teste        | empatia  | 0      | 6     | 9      |
+| memoria      | nexus    | 1      | 9     | 11     |
++--------------+----------+--------+-------+--------+
+
+---------------- ERROS ---------------------------
+Erro Semantico  [linha 2, coluna 7]: 'vida' ja foi declarada neste escopo
+Erro Semantico  [linha 3, coluna 8]: 'roy' e humano, mas recebeu nexus
+Erro Semantico  [linha 4, coluna 7]: 'serie' e nexus, mas recebeu empatia
+Erro Semantico  [linha 5, coluna 1]: 'deckard' nao foi declarada
+Erro Semantico  [linha 6, coluna 22]: operador '+' nao aceita nexus e humano
+Erro Semantico  [linha 8, coluna 1]: a condicao do voight deve ser humano, mas e nexus
+Erro Semantico  [linha 12, coluna 1]: 'memoria' nao foi declarada
+Total: 7 erro(s).

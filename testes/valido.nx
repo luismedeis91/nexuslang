@@ -1,0 +1,14 @@
+nexus vida = 4;
+empatia indice = 0.35;
+humano roy = real;
+
+cacada (vida > 0 && roy) spinner
+    nexus perguntas = 2;
+    voight (indice < 0.5) spinner
+        indice = indice + 0.1;
+        perguntas = perguntas * 2;
+    pouso kampff spinner
+        roy = replicante;
+    pouso
+    vida = vida - perguntas;
+pouso

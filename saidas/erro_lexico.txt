@@ -1,0 +1,26 @@
+==================== NEXUSLANG ====================
+Arquivo: testes/erro_lexico.nx
+
+---------------- ARVORE SINTATICA ----------------
+Programa NexusLang
+└── Comandos
+    ├── Declaracao nexus vida
+    │   └── Nexus 4 : nexus
+    ├── Declaracao empatia indice
+    │   └── Empatia 0.35 : empatia
+    └── Declaracao humano roy
+        └── Real : humano
+
+---------------- TABELA DE SIMBOLOS --------------
++--------------+----------+--------+-------+--------+
+| Nome         | Tipo     | Escopo | Linha | Coluna |
++--------------+----------+--------+-------+--------+
+| vida         | nexus    | 0      | 1     | 7      |
+| indice       | empatia  | 0      | 2     | 9      |
+| roy          | humano   | 0      | 3     | 8      |
++--------------+----------+--------+-------+--------+
+
+---------------- ERROS ---------------------------
+Erro Lexico     [linha 1, coluna 15]: simbolo invalido '$'
+Erro Lexico     [linha 2, coluna 22]: simbolo invalido '@'
+Total: 2 erro(s).
